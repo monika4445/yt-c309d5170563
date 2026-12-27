@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<title>Yerevan Transit</title>
+<meta name="claude:search" content="A 3D city bus driving simulator set on the real map of central Yerevan, Armenia. You drive a 12 m city bus along one of 55 real routes, stop at real bus stops, open the doors for passengers, obey traffic lights and earn fares, or watch a demo drive and fly freely over the city. It shows the city in realistic 3D with real terrain, buildings, traffic, pedestrians, Ararat on the horizon and a changing sky. Also known as a bus driving simulator, city driving game or Yerevan bus game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d10'/%3E%3Crect x='3' y='7' width='10' height='2' fill='%23f2efe9'/%3E%3C/svg%3E">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d10;font-family:'Noto Sans Armenian',system-ui,-apple-system,'Segoe UI',sans-serif}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#hud{position:fixed;top:10px;left:10px;padding:8px 10px;background:rgba(0,0,0,.45);color:#e8e6e0;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre;border-radius:4px;pointer-events:none;z-index:40;display:none}
+#status{position:fixed;inset:0;display:none;align-items:center;justify-content:center;color:#f2efe9;background:linear-gradient(180deg,#0b4f9c 0%,#2b84d4 40%,#f6b07a 85%,#d39189 100%);z-index:50;text-align:center;padding:24px}
+#status .yt-load{width:min(440px,86vw);padding:26px 28px;border-radius:18px;background:rgba(14,20,30,.62);box-shadow:0 18px 50px rgba(0,0,0,.3)}
+#status .yt-load-title{font-size:24px;font-weight:800;letter-spacing:.02em;margin-bottom:4px}
+#status .yt-load-sub{font-size:13px;opacity:.75;margin-bottom:18px}
+#status-text{font-size:15px;min-height:20px;margin-bottom:12px;white-space:pre-line}
+#status .yt-load-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+#status-bar{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd84d,#f6b07a);transition:width .2s}
+#status-bytes{font:12px ui-monospace,Menlo,Consolas,monospace;opacity:.8;margin-top:10px;min-height:16px}
+#status.error #status-text{color:#ffb4a8}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/objects/Sky.js": "./src/vendor/Sky.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="status" style="display:flex"><div class="yt-load"><div class="yt-load-title">Yerevan Transit</div><div class="yt-load-sub">Երևանի հասարակական տրանսպորտ</div><div id="status-text">Բեռնվում է…</div><div class="yt-load-bar"><i id="status-bar"></i></div><div id="status-bytes"></div></div></div>
+<div id="hud"></div>
+<div id="ui"></div>
+<script type="module" src="./src/boot.js"></script>
+</body>
+</html>

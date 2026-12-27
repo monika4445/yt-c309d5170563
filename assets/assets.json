@@ -1,0 +1,2087 @@
+{
+  "generator": "Blender 5.3.1 Python scripts, glTF 2.0 binary",
+  "conventions": {
+    "units": "metres, real-world size",
+    "axes": "glTF/three.js: +y up. Vehicles were modelled front +Y, up +Z in Blender and exported Y-up, so the front faces -z in three.js and the right side is +x.",
+    "origin": "vehicles: ground level (y=0), centred left-right, midway between front and rear axles. Human: between the feet on the ground. Shelter: centre of the pad on the ground. Traffic light: pole base.",
+    "coordinates_in_manifest": "dims, bounds, pivots, slide vectors and node positions are in the glTF/three.js frame (x right, y up, z towards the rear of a vehicle). dims/bounds include mirrors and every part; bodyDims/bodyBounds cover only the painted body shell node (useful for collision boxes).",
+    "wheels": "wheel_* origins are at the wheel centre with identity rotation. Spin about local +x: forward motion is a negative rotation (rotation.x -= distance / radius). Steering: front wheels rotate about local +y, positive = turn left. Use rotation.order = 'YXZ' so steer is applied after spin.",
+    "steering_wheel": "origin at the hub; the node carries a fixed tilt about x. Rotate about its local +y (rotation.y with the default XYZ order after the stored x tilt); positive = counter-clockwise as seen by the driver = steer left.",
+    "driver_eye": "empty at the driver's eye with identity rotation, so a camera added as a child looks forward (-z).",
+    "doors": "swing doors: rotate the door node about `axis` through its own origin (= pivot) from 0 to openAngleDeg (degrees, right-handed about the axis). Sliding doors: translate the node by `slide` (metres).",
+    "lights": "LOD0: every light node has its own emissive material (named like the node). Materials are exported in the ON state with emissiveFactor = lamp colour; scale material.emissiveIntensity (0 = off, 1 = on, >1 for bloom). LOD1: all lamps (and dest_* signs) share one material `Lights` whose baseColor and emissive come from the palette texture; emissiveIntensity switches every lamp of that car at once.",
+    "lod": "Every vehicle has a *_lod1.glb for far traffic (see lod1/lodOf/switchDistance in each entry). LOD1 merges everything static into one node `body` with at most 4 primitives: Paint (same material as LOD0, tint material.color), Glass (same as LOD0), Trim (all other opaque parts; colours from a small embedded palette PNG via TEXCOORD_0, sampler NEAREST) and Lights. Each LOD1 primitive is one draw call, so 100 far cars cost about 400 draw calls instead of about 4000; for still fewer calls, build one InstancedMesh per LOD1 primitive and model (the geometry has no per-car state except the Paint colour, which can go in instanceColor). LOD1 has no wheel/door/steering nodes: switch to LOD0 inside switchDistance. Origins and axes match LOD0, so THREE.LOD can swap them in place.",
+    "canvas_quads": "dest_front, dest_side, dest_rear, dash_cluster, stop_sign, stop_info, ped_red, ped_green have 0..1 UVs with u to the viewer's right and the top of the image at the top of the quad when texture.flipY = false (glTF convention, as GLTFLoader uses). Assign a CanvasTexture with flipY = false to material.map and/or emissiveMap.",
+    "materials": "PBR metallic-roughness from Principled BSDF only, no textures (except the LOD1 palette PNG). Paint holds the body colour (tint material.color). Glass uses alphaMode BLEND. Opaque materials are single-sided unless the material says doubleSided."
+  },
+  "assets": [
+    {
+      "file": "bus.glb",
+      "kind": "bus",
+      "dims": [
+        3.24,
+        3.21,
+        12.545
+      ],
+      "bounds": {
+        "min": [
+          -1.62,
+          0.0,
+          -6.12
+        ],
+        "max": [
+          1.62,
+          3.21,
+          6.425
+        ]
+      },
+      "bodyDims": [
+        2.55,
+        2.62,
+        12.0
+      ],
+      "bodyBounds": {
+        "min": [
+          -1.275,
+          0.3,
+          -5.65
+        ],
+        "max": [
+          1.275,
+          2.92,
+          6.35
+        ]
+      },
+      "tris": 27436,
+      "triBudget": 30000,
+      "primitives": 84,
+      "nodes": [
+        "body",
+        "body_parts",
+        "cabin",
+        "dash_cluster",
+        "dest_front",
+        "dest_rear",
+        "dest_side",
+        "door_1_L",
+        "door_1_R",
+        "door_2_L",
+        "door_2_R",
+        "door_3_L",
+        "door_3_R",
+        "driver_eye",
+        "glass",
+        "interior",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_rev_L",
+        "light_rev_R",
+        "light_tail_L",
+        "light_tail_R",
+        "mirror_L",
+        "mirror_R",
+        "seats",
+        "steering_wheel",
+        "wheel_FL",
+        "wheel_FR",
+        "wheel_RL",
+        "wheel_RR"
+      ],
+      "materials": [
+        "Paint",
+        "Interior",
+        "Trim",
+        "Accent",
+        "Plastic",
+        "Plate",
+        "Chrome",
+        "Floor",
+        "Button",
+        "Screen",
+        "Glass",
+        "Dash_Cluster",
+        "Dest_Front",
+        "Dest_Rear",
+        "Dest_Side",
+        "Rubber",
+        "Validator",
+        "Light_Cabin",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_rev_L",
+        "light_rev_R",
+        "light_tail_L",
+        "light_tail_R",
+        "Mirror",
+        "Seat",
+        "Rim"
+      ],
+      "animations": [],
+      "doors": [
+        {
+          "name": "door_1_L",
+          "pivot": [
+            1.245,
+            0.34,
+            -3.75
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": 90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        },
+        {
+          "name": "door_1_R",
+          "pivot": [
+            1.245,
+            0.34,
+            -4.95
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": -90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        },
+        {
+          "name": "door_2_L",
+          "pivot": [
+            1.245,
+            0.34,
+            0.1
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": 90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        },
+        {
+          "name": "door_2_R",
+          "pivot": [
+            1.245,
+            0.34,
+            -1.1
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": -90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        },
+        {
+          "name": "door_3_L",
+          "pivot": [
+            1.245,
+            0.34,
+            4.95
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": 90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        },
+        {
+          "name": "door_3_R",
+          "pivot": [
+            1.245,
+            0.34,
+            3.75
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": -90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        }
+      ],
+      "notes": "Generic 12 m low-floor city bus, original white/teal livery (Paint = white body, Accent = teal skirt and pinstripe, Trim = black glass band). Three double-leaf inward-swinging doors on the right (+x) side. door_N_L is the rear leaf and door_N_R the front leaf as seen from outside; each pivots on its outer vertical edge. Rear dual tyres are part of wheel_RL/wheel_RR. Interior: driver cabin with seat, dashboard (dash_cluster quad facing driver_eye), steering_wheel, 3 validator posts (material Validator), 39 passenger seats, handrails (Chrome), ceiling light strips (Light_Cabin). Extra quad dest_rear in the rear window, extra light_rev_L/R reversing lamps.",
+      "nodePositions": {
+        "driver_eye": [
+          -0.72,
+          1.86,
+          -4.42
+        ],
+        "steering_wheel": [
+          -0.72,
+          1.36,
+          -4.98
+        ],
+        "wheel_FL": [
+          -1.07,
+          0.478,
+          -2.95
+        ],
+        "wheel_FR": [
+          1.07,
+          0.478,
+          -2.95
+        ],
+        "wheel_RL": [
+          -0.93,
+          0.478,
+          2.95
+        ],
+        "wheel_RR": [
+          0.93,
+          0.478,
+          2.95
+        ],
+        "dest_front": [
+          0,
+          2.75,
+          -5.572
+        ],
+        "dest_side": [
+          1.245,
+          2.39,
+          -3.05
+        ],
+        "dash_cluster": [
+          -0.72,
+          1.34,
+          -5.235
+        ],
+        "mirror_L": [
+          -1.16,
+          2.8,
+          -5.265
+        ],
+        "mirror_R": [
+          1.16,
+          2.8,
+          -5.265
+        ]
+      },
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "front_wheels_negative_z": true,
+        "origin_midway_axles": true,
+        "left_wheels_negative_x": true,
+        "canvas_quads_have_uvs": true
+      },
+      "lod1": "bus_lod1.glb",
+      "wheelbase": 5.9,
+      "track": {
+        "front": 2.14,
+        "rear": 1.86
+      },
+      "wheelRadius": 0.478
+    },
+    {
+      "file": "trolleybus.glb",
+      "kind": "trolleybus",
+      "dims": [
+        3.24,
+        3.447,
+        12.55
+      ],
+      "bounds": {
+        "min": [
+          -1.62,
+          0.0,
+          -6.12
+        ],
+        "max": [
+          1.62,
+          3.447,
+          6.43
+        ]
+      },
+      "bodyDims": [
+        2.55,
+        2.62,
+        12.0
+      ],
+      "bodyBounds": {
+        "min": [
+          -1.275,
+          0.3,
+          -5.65
+        ],
+        "max": [
+          1.275,
+          2.92,
+          6.35
+        ]
+      },
+      "tris": 28280,
+      "triBudget": 30000,
+      "primitives": 89,
+      "nodes": [
+        "body",
+        "body_parts",
+        "cabin",
+        "dash_cluster",
+        "dest_front",
+        "dest_rear",
+        "dest_side",
+        "door_1_L",
+        "door_1_R",
+        "door_2_L",
+        "door_2_R",
+        "door_3_L",
+        "door_3_R",
+        "driver_eye",
+        "glass",
+        "interior",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_rev_L",
+        "light_rev_R",
+        "light_tail_L",
+        "light_tail_R",
+        "mirror_L",
+        "mirror_R",
+        "pole_L",
+        "pole_R",
+        "seats",
+        "steering_wheel",
+        "wheel_FL",
+        "wheel_FR",
+        "wheel_RL",
+        "wheel_RR"
+      ],
+      "materials": [
+        "Paint",
+        "Interior",
+        "Trim",
+        "Accent",
+        "Plastic",
+        "Plate",
+        "Chrome",
+        "Pole",
+        "Floor",
+        "Button",
+        "Screen",
+        "Glass",
+        "Dash_Cluster",
+        "Dest_Front",
+        "Dest_Rear",
+        "Dest_Side",
+        "Rubber",
+        "Validator",
+        "Light_Cabin",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_rev_L",
+        "light_rev_R",
+        "light_tail_L",
+        "light_tail_R",
+        "Mirror",
+        "Insulator",
+        "Seat",
+        "Rim"
+      ],
+      "animations": [],
+      "doors": [
+        {
+          "name": "door_1_L",
+          "pivot": [
+            1.245,
+            0.34,
+            -3.75
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": 90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        },
+        {
+          "name": "door_1_R",
+          "pivot": [
+            1.245,
+            0.34,
+            -4.95
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": -90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        },
+        {
+          "name": "door_2_L",
+          "pivot": [
+            1.245,
+            0.34,
+            0.1
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": 90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        },
+        {
+          "name": "door_2_R",
+          "pivot": [
+            1.245,
+            0.34,
+            -1.1
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": -90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        },
+        {
+          "name": "door_3_L",
+          "pivot": [
+            1.245,
+            0.34,
+            4.95
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": 90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        },
+        {
+          "name": "door_3_R",
+          "pivot": [
+            1.245,
+            0.34,
+            3.75
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "openAngleDeg": -90.0,
+          "notes": "swing inward about vertical hinge at outer edge"
+        }
+      ],
+      "notes": "Trolleybus for the trolleybus routes: bus.glb plus a roof pole base and two 6.0 m trolley poles, pole_L and pole_R (separate nodes, origin = hinge at the pole base, identity rotation). At rest the poles point rearward (+z) along the roof with the tips 1 deg up, held by rear roof hooks. To raise a pole set pole.rotation.x = -(asin((wireHeight - pivotHeight) / length) - restPitch) (negative rotation.x lifts the tip); see the poles block for numbers. Everything else (doors, lights, wheels, driver_eye, dest_* quads, materials) is identical to bus.glb; Pole and Insulator are extra materials.",
+      "nodePositions": {
+        "driver_eye": [
+          -0.72,
+          1.86,
+          -4.42
+        ],
+        "steering_wheel": [
+          -0.72,
+          1.36,
+          -4.98
+        ],
+        "wheel_FL": [
+          -1.07,
+          0.478,
+          -2.95
+        ],
+        "wheel_FR": [
+          1.07,
+          0.478,
+          -2.95
+        ],
+        "wheel_RL": [
+          -0.93,
+          0.478,
+          2.95
+        ],
+        "wheel_RR": [
+          0.93,
+          0.478,
+          2.95
+        ],
+        "dest_front": [
+          0,
+          2.75,
+          -5.572
+        ],
+        "dest_side": [
+          1.245,
+          2.39,
+          -3.05
+        ],
+        "dash_cluster": [
+          -0.72,
+          1.34,
+          -5.235
+        ],
+        "mirror_L": [
+          -1.16,
+          2.8,
+          -5.265
+        ],
+        "mirror_R": [
+          1.16,
+          2.8,
+          -5.265
+        ]
+      },
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "front_wheels_negative_z": true,
+        "origin_midway_axles": true,
+        "left_wheels_negative_x": true,
+        "canvas_quads_have_uvs": true
+      },
+      "lod1": "trolleybus_lod1.glb",
+      "poles": {
+        "nodes": [
+          "pole_L",
+          "pole_R"
+        ],
+        "length": 6.0,
+        "restPitchDeg": 1.0,
+        "pivotHeight": 3.25,
+        "pivots": {
+          "pole_L": [
+            -0.3,
+            3.25,
+            0.35
+          ],
+          "pole_R": [
+            0.3,
+            3.25,
+            0.35
+          ]
+        },
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "raise": "rotation.x = -(asin((wireHeight - pivotHeight) / length) - restPitchDeg * PI / 180)"
+      },
+      "wheelbase": 5.9,
+      "track": {
+        "front": 2.14,
+        "rear": 1.86
+      },
+      "wheelRadius": 0.478
+    },
+    {
+      "file": "minibus.glb",
+      "kind": "minibus",
+      "dims": [
+        2.67,
+        2.98,
+        6.017
+      ],
+      "bounds": {
+        "min": [
+          -1.335,
+          0.0,
+          -2.809
+        ],
+        "max": [
+          1.335,
+          2.98,
+          3.208
+        ]
+      },
+      "bodyDims": [
+        2.0,
+        2.319,
+        6.0
+      ],
+      "bodyBounds": {
+        "min": [
+          -1.0,
+          0.33,
+          -2.8
+        ],
+        "max": [
+          1.0,
+          2.649,
+          3.2
+        ]
+      },
+      "tris": 13258,
+      "triBudget": 15000,
+      "primitives": 52,
+      "nodes": [
+        "body",
+        "body_trim",
+        "dash_cluster",
+        "dest_front",
+        "dest_side",
+        "door_1",
+        "driver_eye",
+        "glass",
+        "glass_rear",
+        "interior",
+        "lamp_bezels",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_tail_L",
+        "light_tail_R",
+        "mirror_L",
+        "mirror_R",
+        "seats",
+        "steering_wheel",
+        "wheel_FL",
+        "wheel_FR",
+        "wheel_RL",
+        "wheel_RR"
+      ],
+      "materials": [
+        "Paint",
+        "Trim",
+        "Interior",
+        "Chrome",
+        "Plastic",
+        "Plate",
+        "Accent",
+        "Dash_Cluster",
+        "Dest_Front",
+        "Dest_Side",
+        "Glass",
+        "Floor",
+        "Light_Cabin",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_tail_L",
+        "light_tail_R",
+        "Mirror",
+        "Seat",
+        "Seat_Fabric",
+        "Rubber",
+        "Rim"
+      ],
+      "animations": [],
+      "doors": [
+        {
+          "name": "door_1",
+          "pivot": [
+            1.0,
+            0.33,
+            -0.85
+          ],
+          "slide": [
+            0.07,
+            0.0,
+            1.32
+          ],
+          "notes": "sliding plug door on the right side: pops 0.07 m outward (+x) first, then slides 1.32 m rearward (+z); slide is the final offset"
+        }
+      ],
+      "notes": "Generic 6 m high-roof van-based marshrutka with a right-hand sliding passenger door (door_1), 13 passenger seats in the rear plus driver and a double front bench, and a roof destination board carrying dest_front. dest_side sits behind the first rear-right window. Interior shell uses material Interior; glass is separate (glass, glass_rear). Driver on the left.",
+      "nodePositions": {
+        "driver_eye": [
+          -0.48,
+          1.83,
+          -0.9
+        ],
+        "steering_wheel": [
+          -0.48,
+          1.43,
+          -1.36
+        ],
+        "wheel_FL": [
+          -0.855,
+          0.364,
+          -1.875
+        ],
+        "wheel_FR": [
+          0.855,
+          0.364,
+          -1.875
+        ],
+        "wheel_RL": [
+          -0.855,
+          0.364,
+          1.875
+        ],
+        "wheel_RR": [
+          0.855,
+          0.364,
+          1.875
+        ],
+        "dest_front": [
+          0,
+          2.83,
+          -0.592
+        ],
+        "dest_side": [
+          0.93,
+          1.73,
+          0.85
+        ],
+        "dash_cluster": [
+          -0.48,
+          1.33,
+          -1.53
+        ],
+        "mirror_L": [
+          -0.985,
+          1.3,
+          -1.86
+        ],
+        "mirror_R": [
+          0.985,
+          1.3,
+          -1.86
+        ]
+      },
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "front_wheels_negative_z": true,
+        "origin_midway_axles": true,
+        "left_wheels_negative_x": true,
+        "canvas_quads_have_uvs": true
+      },
+      "lod1": "minibus_lod1.glb",
+      "wheelbase": 3.75,
+      "track": {
+        "front": 1.71,
+        "rear": 1.71
+      },
+      "wheelRadius": 0.364,
+      "passengerSeats": 13
+    },
+    {
+      "file": "car_sedan_old.glb",
+      "kind": "car",
+      "dims": [
+        2.04,
+        1.42,
+        4.24
+      ],
+      "bounds": {
+        "min": [
+          -1.02,
+          0.0,
+          -2.06
+        ],
+        "max": [
+          1.02,
+          1.42,
+          2.18
+        ]
+      },
+      "bodyDims": [
+        1.62,
+        1.2,
+        4.08
+      ],
+      "bodyBounds": {
+        "min": [
+          -0.81,
+          0.22,
+          -1.98
+        ],
+        "max": [
+          0.81,
+          1.42,
+          2.1
+        ]
+      },
+      "tris": 5206,
+      "triBudget": 6000,
+      "primitives": 41,
+      "nodes": [
+        "body",
+        "body_trim",
+        "driver_eye",
+        "interior",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_tail_L",
+        "light_tail_R",
+        "mirror_L",
+        "mirror_R",
+        "steering_wheel",
+        "wheel_FL",
+        "wheel_FR",
+        "wheel_RL",
+        "wheel_RR"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Underbody",
+        "Chrome",
+        "Plate",
+        "Rubber",
+        "Interior",
+        "Seat",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_tail_L",
+        "light_tail_R",
+        "Mirror",
+        "Rim",
+        "Plastic"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Boxy Soviet-era style sedan (generic, no badges), chrome bumpers and side strip, steel wheels with chrome hubcaps. Body colour in Paint. Cars have no opening doors (no door_* nodes): drivers are never shown getting in or out.",
+      "nodePositions": {
+        "driver_eye": [
+          -0.37,
+          1.2,
+          0.27
+        ],
+        "steering_wheel": [
+          -0.37,
+          0.88,
+          -0.35
+        ],
+        "wheel_FL": [
+          -0.7,
+          0.288,
+          -1.21
+        ],
+        "wheel_FR": [
+          0.7,
+          0.288,
+          -1.21
+        ],
+        "wheel_RL": [
+          -0.7,
+          0.288,
+          1.21
+        ],
+        "wheel_RR": [
+          0.7,
+          0.288,
+          1.21
+        ],
+        "mirror_L": [
+          -0.78,
+          0.951,
+          -0.62
+        ],
+        "mirror_R": [
+          0.78,
+          0.951,
+          -0.62
+        ]
+      },
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "front_wheels_negative_z": true,
+        "origin_midway_axles": true,
+        "left_wheels_negative_x": true,
+        "canvas_quads_have_uvs": true
+      },
+      "lod1": "car_sedan_old_lod1.glb",
+      "wheelbase": 2.42,
+      "track": {
+        "front": 1.4,
+        "rear": 1.4
+      },
+      "wheelRadius": 0.288
+    },
+    {
+      "file": "car_sedan.glb",
+      "kind": "car",
+      "dims": [
+        2.26,
+        1.504,
+        4.79
+      ],
+      "bounds": {
+        "min": [
+          -1.13,
+          0.0,
+          -2.332
+        ],
+        "max": [
+          1.13,
+          1.504,
+          2.458
+        ]
+      },
+      "bodyDims": [
+        1.84,
+        1.314,
+        4.77
+      ],
+      "bodyBounds": {
+        "min": [
+          -0.92,
+          0.19,
+          -2.32
+        ],
+        "max": [
+          0.92,
+          1.504,
+          2.45
+        ]
+      },
+      "tris": 5738,
+      "triBudget": 6000,
+      "primitives": 39,
+      "nodes": [
+        "body",
+        "body_trim",
+        "driver_eye",
+        "interior",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_tail_L",
+        "light_tail_R",
+        "mirror_L",
+        "mirror_R",
+        "steering_wheel",
+        "wheel_FL",
+        "wheel_FR",
+        "wheel_RL",
+        "wheel_RR"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Underbody",
+        "Chrome",
+        "Plate",
+        "Interior",
+        "Seat",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_tail_L",
+        "light_tail_R",
+        "Mirror",
+        "Rubber",
+        "Rim",
+        "Plastic"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Generic modern mid-size sedan (4.79 m), alloy wheels. Body colour in Paint (metallic, clearcoat). Cars have no opening doors (no door_* nodes): drivers are never shown getting in or out.",
+      "nodePositions": {
+        "driver_eye": [
+          -0.37,
+          1.18,
+          0.17
+        ],
+        "steering_wheel": [
+          -0.37,
+          0.86,
+          -0.45
+        ],
+        "wheel_FL": [
+          -0.78,
+          0.334,
+          -1.41
+        ],
+        "wheel_FR": [
+          0.78,
+          0.334,
+          -1.41
+        ],
+        "wheel_RL": [
+          -0.78,
+          0.334,
+          1.41
+        ],
+        "wheel_RR": [
+          0.78,
+          0.334,
+          1.41
+        ],
+        "mirror_L": [
+          -0.89,
+          1.012,
+          -0.86
+        ],
+        "mirror_R": [
+          0.89,
+          1.012,
+          -0.86
+        ]
+      },
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "front_wheels_negative_z": true,
+        "origin_midway_axles": true,
+        "left_wheels_negative_x": true,
+        "canvas_quads_have_uvs": true
+      },
+      "lod1": "car_sedan_lod1.glb",
+      "wheelbase": 2.82,
+      "track": {
+        "front": 1.56,
+        "rear": 1.56
+      },
+      "wheelRadius": 0.334
+    },
+    {
+      "file": "car_hatch.glb",
+      "kind": "car",
+      "dims": [
+        2.15,
+        1.485,
+        4.02
+      ],
+      "bounds": {
+        "min": [
+          -1.075,
+          0.0,
+          -2.117
+        ],
+        "max": [
+          1.075,
+          1.485,
+          1.903
+        ]
+      },
+      "bodyDims": [
+        1.73,
+        1.285,
+        4.0
+      ],
+      "bodyBounds": {
+        "min": [
+          -0.865,
+          0.2,
+          -2.105
+        ],
+        "max": [
+          0.865,
+          1.485,
+          1.895
+        ]
+      },
+      "tris": 5328,
+      "triBudget": 6000,
+      "primitives": 39,
+      "nodes": [
+        "body",
+        "body_trim",
+        "driver_eye",
+        "interior",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_tail_L",
+        "light_tail_R",
+        "mirror_L",
+        "mirror_R",
+        "steering_wheel",
+        "wheel_FL",
+        "wheel_FR",
+        "wheel_RL",
+        "wheel_RR"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Underbody",
+        "Chrome",
+        "Plate",
+        "Interior",
+        "Seat",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_tail_L",
+        "light_tail_R",
+        "Mirror",
+        "Rubber",
+        "Rim",
+        "Plastic"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Generic compact five-door hatchback, alloy wheels. Body colour in Paint. Cars have no opening doors (no door_* nodes): drivers are never shown getting in or out.",
+      "nodePositions": {
+        "driver_eye": [
+          -0.37,
+          1.2,
+          0.3
+        ],
+        "steering_wheel": [
+          -0.37,
+          0.88,
+          -0.32
+        ],
+        "wheel_FL": [
+          -0.735,
+          0.31,
+          -1.275
+        ],
+        "wheel_FR": [
+          0.735,
+          0.31,
+          -1.275
+        ],
+        "wheel_RL": [
+          -0.735,
+          0.31,
+          1.275
+        ],
+        "wheel_RR": [
+          0.735,
+          0.31,
+          1.275
+        ],
+        "mirror_L": [
+          -0.835,
+          1.018,
+          -0.9
+        ],
+        "mirror_R": [
+          0.835,
+          1.018,
+          -0.9
+        ]
+      },
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "front_wheels_negative_z": true,
+        "origin_midway_axles": true,
+        "left_wheels_negative_x": true,
+        "canvas_quads_have_uvs": true
+      },
+      "lod1": "car_hatch_lod1.glb",
+      "wheelbase": 2.55,
+      "track": {
+        "front": 1.47,
+        "rear": 1.47
+      },
+      "wheelRadius": 0.31
+    },
+    {
+      "file": "car_suv.glb",
+      "kind": "car",
+      "dims": [
+        2.28,
+        1.788,
+        4.62
+      ],
+      "bounds": {
+        "min": [
+          -1.14,
+          0.0,
+          -2.262
+        ],
+        "max": [
+          1.14,
+          1.788,
+          2.358
+        ]
+      },
+      "bodyDims": [
+        1.86,
+        1.389,
+        4.6
+      ],
+      "bodyBounds": {
+        "min": [
+          -0.93,
+          0.34,
+          -2.25
+        ],
+        "max": [
+          0.93,
+          1.729,
+          2.35
+        ]
+      },
+      "tris": 5968,
+      "triBudget": 6000,
+      "primitives": 44,
+      "nodes": [
+        "body",
+        "body_trim",
+        "driver_eye",
+        "flare_FL",
+        "flare_FR",
+        "flare_RL",
+        "flare_RR",
+        "interior",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_tail_L",
+        "light_tail_R",
+        "mirror_L",
+        "mirror_R",
+        "steering_wheel",
+        "wheel_FL",
+        "wheel_FR",
+        "wheel_RL",
+        "wheel_RR"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Underbody",
+        "Plastic",
+        "Plate",
+        "Interior",
+        "Seat",
+        "light_brake_L",
+        "light_brake_R",
+        "light_head_L",
+        "light_head_R",
+        "light_ind_FL",
+        "light_ind_FR",
+        "light_ind_RL",
+        "light_ind_RR",
+        "light_tail_L",
+        "light_tail_R",
+        "Mirror",
+        "Rubber",
+        "Rim"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Generic mid-size SUV with black lower cladding (Plastic), wheel arch flares (flare_FL/FR/RL/RR, ending at the sill) and roof rails. Body colour in Paint. Cars have no opening doors (no door_* nodes): drivers are never shown getting in or out.",
+      "nodePositions": {
+        "driver_eye": [
+          -0.37,
+          1.48,
+          0.17
+        ],
+        "steering_wheel": [
+          -0.37,
+          1.16,
+          -0.45
+        ],
+        "wheel_FL": [
+          -0.775,
+          0.37,
+          -1.35
+        ],
+        "wheel_FR": [
+          0.775,
+          0.37,
+          -1.35
+        ],
+        "wheel_RL": [
+          -0.775,
+          0.37,
+          1.35
+        ],
+        "wheel_RR": [
+          0.775,
+          0.37,
+          1.35
+        ],
+        "mirror_L": [
+          -0.9,
+          1.191,
+          -1.02
+        ],
+        "mirror_R": [
+          0.9,
+          1.191,
+          -1.02
+        ]
+      },
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "front_wheels_negative_z": true,
+        "origin_midway_axles": true,
+        "left_wheels_negative_x": true,
+        "canvas_quads_have_uvs": true
+      },
+      "lod1": "car_suv_lod1.glb",
+      "wheelbase": 2.7,
+      "track": {
+        "front": 1.55,
+        "rear": 1.55
+      },
+      "wheelRadius": 0.37
+    },
+    {
+      "file": "bus_lod1.glb",
+      "kind": "bus_lod1",
+      "dims": [
+        3.24,
+        3.21,
+        12.538
+      ],
+      "bounds": {
+        "min": [
+          -1.62,
+          0.0,
+          -6.12
+        ],
+        "max": [
+          1.62,
+          3.21,
+          6.418
+        ]
+      },
+      "bodyDims": [
+        3.24,
+        3.21,
+        12.538
+      ],
+      "bodyBounds": {
+        "min": [
+          -1.62,
+          0.0,
+          -6.12
+        ],
+        "max": [
+          1.62,
+          3.21,
+          6.418
+        ]
+      },
+      "tris": 2473,
+      "triBudget": 2600,
+      "primitives": 4,
+      "nodes": [
+        "body"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Lights"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Far-distance LOD of bus.glb: one node `body`, 4 primitives (Paint, Glass, Trim, Lights). No interior, doors closed, wheels are plain discs merged into body (no spin/steer).",
+      "nodePositions": {},
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "max_4_body_primitives": true,
+        "textures": "present",
+        "canvas_quads_have_uvs": true
+      },
+      "lodOf": "bus.glb",
+      "switchDistance": 80
+    },
+    {
+      "file": "trolleybus_lod1.glb",
+      "kind": "trolleybus_lod1",
+      "dims": [
+        3.24,
+        3.436,
+        12.55
+      ],
+      "bounds": {
+        "min": [
+          -1.62,
+          0.0,
+          -6.12
+        ],
+        "max": [
+          1.62,
+          3.436,
+          6.43
+        ]
+      },
+      "bodyDims": [
+        3.24,
+        3.301,
+        12.538
+      ],
+      "bodyBounds": {
+        "min": [
+          -1.62,
+          0.0,
+          -6.12
+        ],
+        "max": [
+          1.62,
+          3.301,
+          6.418
+        ]
+      },
+      "tris": 2521,
+      "triBudget": 2700,
+      "primitives": 6,
+      "nodes": [
+        "body",
+        "pole_L",
+        "pole_R"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Lights",
+        "Pole"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Far-distance LOD of trolleybus.glb: node `body` with 4 primitives (Paint, Glass, Trim, Lights) plus pole_L and pole_R (one primitive each, same pivots and rotation convention as trolleybus.glb, so raise them the same way).",
+      "nodePositions": {},
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "max_4_body_primitives": true,
+        "textures": "present",
+        "canvas_quads_have_uvs": true
+      },
+      "lodOf": "trolleybus.glb",
+      "switchDistance": 80
+    },
+    {
+      "file": "minibus_lod1.glb",
+      "kind": "minibus_lod1",
+      "dims": [
+        2.67,
+        2.962,
+        6.034
+      ],
+      "bounds": {
+        "min": [
+          -1.335,
+          0.018,
+          -2.822
+        ],
+        "max": [
+          1.335,
+          2.98,
+          3.212
+        ]
+      },
+      "bodyDims": [
+        2.67,
+        2.962,
+        6.034
+      ],
+      "bodyBounds": {
+        "min": [
+          -1.335,
+          0.018,
+          -2.822
+        ],
+        "max": [
+          1.335,
+          2.98,
+          3.212
+        ]
+      },
+      "tris": 1800,
+      "triBudget": 2000,
+      "primitives": 4,
+      "nodes": [
+        "body"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Lights"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Far-distance LOD of minibus.glb: one node `body`, 4 primitives (Paint, Glass, Trim, Lights). No interior, sliding door closed, wheels merged into body.",
+      "nodePositions": {},
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "max_4_body_primitives": true,
+        "textures": "present",
+        "canvas_quads_have_uvs": true
+      },
+      "lodOf": "minibus.glb",
+      "switchDistance": 60
+    },
+    {
+      "file": "car_sedan_old_lod1.glb",
+      "kind": "car_lod1",
+      "dims": [
+        2.02,
+        1.406,
+        4.24
+      ],
+      "bounds": {
+        "min": [
+          -1.01,
+          0.014,
+          -2.06
+        ],
+        "max": [
+          1.01,
+          1.42,
+          2.18
+        ]
+      },
+      "bodyDims": [
+        2.02,
+        1.406,
+        4.24
+      ],
+      "bodyBounds": {
+        "min": [
+          -1.01,
+          0.014,
+          -2.06
+        ],
+        "max": [
+          1.01,
+          1.42,
+          2.18
+        ]
+      },
+      "tris": 958,
+      "triBudget": 1500,
+      "primitives": 4,
+      "nodes": [
+        "body"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Lights"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Far-distance LOD of car_sedan_old.glb: one node `body`, 4 primitives (Paint, Glass, Trim, Lights), wheels merged.",
+      "nodePositions": {},
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "max_4_body_primitives": true,
+        "textures": "present",
+        "canvas_quads_have_uvs": true
+      },
+      "lodOf": "car_sedan_old.glb",
+      "switchDistance": 45
+    },
+    {
+      "file": "car_sedan_lod1.glb",
+      "kind": "car_lod1",
+      "dims": [
+        2.24,
+        1.465,
+        4.792
+      ],
+      "bounds": {
+        "min": [
+          -1.12,
+          0.016,
+          -2.332
+        ],
+        "max": [
+          1.12,
+          1.481,
+          2.46
+        ]
+      },
+      "bodyDims": [
+        2.24,
+        1.465,
+        4.792
+      ],
+      "bodyBounds": {
+        "min": [
+          -1.12,
+          0.016,
+          -2.332
+        ],
+        "max": [
+          1.12,
+          1.481,
+          2.46
+        ]
+      },
+      "tris": 1150,
+      "triBudget": 1500,
+      "primitives": 4,
+      "nodes": [
+        "body"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Lights"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Far-distance LOD of car_sedan.glb: one node `body`, 4 primitives (Paint, Glass, Trim, Lights), wheels merged.",
+      "nodePositions": {},
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "max_4_body_primitives": true,
+        "textures": "present",
+        "canvas_quads_have_uvs": true
+      },
+      "lodOf": "car_sedan.glb",
+      "switchDistance": 45
+    },
+    {
+      "file": "car_hatch_lod1.glb",
+      "kind": "car_lod1",
+      "dims": [
+        2.13,
+        1.455,
+        4.022
+      ],
+      "bounds": {
+        "min": [
+          -1.065,
+          0.015,
+          -2.117
+        ],
+        "max": [
+          1.065,
+          1.47,
+          1.905
+        ]
+      },
+      "bodyDims": [
+        2.13,
+        1.455,
+        4.022
+      ],
+      "bodyBounds": {
+        "min": [
+          -1.065,
+          0.015,
+          -2.117
+        ],
+        "max": [
+          1.065,
+          1.47,
+          1.905
+        ]
+      },
+      "tris": 1065,
+      "triBudget": 1500,
+      "primitives": 4,
+      "nodes": [
+        "body"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Lights"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Far-distance LOD of car_hatch.glb: one node `body`, 4 primitives (Paint, Glass, Trim, Lights), wheels merged.",
+      "nodePositions": {},
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "max_4_body_primitives": true,
+        "textures": "present",
+        "canvas_quads_have_uvs": true
+      },
+      "lodOf": "car_hatch.glb",
+      "switchDistance": 45
+    },
+    {
+      "file": "car_suv_lod1.glb",
+      "kind": "car_lod1",
+      "dims": [
+        2.26,
+        1.772,
+        4.622
+      ],
+      "bounds": {
+        "min": [
+          -1.13,
+          0.018,
+          -2.262
+        ],
+        "max": [
+          1.13,
+          1.79,
+          2.36
+        ]
+      },
+      "bodyDims": [
+        2.26,
+        1.772,
+        4.622
+      ],
+      "bodyBounds": {
+        "min": [
+          -1.13,
+          0.018,
+          -2.262
+        ],
+        "max": [
+          1.13,
+          1.79,
+          2.36
+        ]
+      },
+      "tris": 1314,
+      "triBudget": 1500,
+      "primitives": 4,
+      "nodes": [
+        "body"
+      ],
+      "materials": [
+        "Paint",
+        "Glass",
+        "Trim",
+        "Lights"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Far-distance LOD of car_suv.glb: one node `body`, 4 primitives (Paint, Glass, Trim, Lights), wheels merged.",
+      "nodePositions": {},
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "max_4_body_primitives": true,
+        "textures": "present",
+        "canvas_quads_have_uvs": true
+      },
+      "lodOf": "car_suv.glb",
+      "switchDistance": 45
+    },
+    {
+      "file": "human.glb",
+      "kind": "human",
+      "dims": [
+        0.594,
+        1.758,
+        0.314
+      ],
+      "bounds": {
+        "min": [
+          -0.297,
+          0.001,
+          -0.195
+        ],
+        "max": [
+          0.297,
+          1.759,
+          0.119
+        ]
+      },
+      "bodyDims": null,
+      "bodyBounds": null,
+      "tris": 2338,
+      "triBudget": 4000,
+      "primitives": 5,
+      "nodes": [
+        "head",
+        "neck",
+        "hand_L",
+        "lower_arm_L",
+        "upper_arm_L",
+        "hand_R",
+        "lower_arm_R",
+        "upper_arm_R",
+        "chest",
+        "spine",
+        "foot_L",
+        "lower_leg_L",
+        "upper_leg_L",
+        "foot_R",
+        "lower_leg_R",
+        "upper_leg_R",
+        "hips",
+        "human",
+        "human_rig"
+      ],
+      "materials": [
+        "Skin",
+        "Hair",
+        "Top",
+        "Bottom",
+        "Shoes"
+      ],
+      "animations": [
+        "Board",
+        "Idle",
+        "Walk"
+      ],
+      "doors": [],
+      "notes": "Low-poly adult passenger (1.76 m) skinned to human_rig (17 bones, max 4 weights per vertex, normalized). Faces +y in Blender = -z in three.js, like the vehicles. Idle 2 s loop, Walk 1 s loop for 1.4 m/s with root in place (move the object at 1.4 m/s), Board 1.25 s: steps up 0.30 m onto a step 0.40 m ahead; at the end the hips bone is displaced +0.30 m up and 0.40 m forward (three: y +0.30, z -0.40), so after playing it move the object by that offset and switch to Idle. Materials Skin, Hair, Top, Bottom, Shoes can be recoloured per instance (clone the materials).",
+      "nodePositions": {},
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "animations": true,
+        "materials": true,
+        "canvas_quads_have_uvs": true
+      },
+      "animationInfo": [
+        {
+          "name": "Board",
+          "duration": 1.25,
+          "channels": 51
+        },
+        {
+          "name": "Idle",
+          "duration": 2,
+          "channels": 51
+        },
+        {
+          "name": "Walk",
+          "duration": 1,
+          "channels": 51
+        }
+      ],
+      "skeleton": [
+        "hips",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "upper_arm_L",
+        "lower_arm_L",
+        "hand_L",
+        "upper_arm_R",
+        "lower_arm_R",
+        "hand_R",
+        "upper_leg_L",
+        "lower_leg_L",
+        "foot_L",
+        "upper_leg_R",
+        "lower_leg_R",
+        "foot_R"
+      ]
+    },
+    {
+      "file": "shelter.glb",
+      "kind": "shelter",
+      "dims": [
+        4.94,
+        3.03,
+        2.09
+      ],
+      "bounds": {
+        "min": [
+          -2.3,
+          -0.03,
+          -1.1
+        ],
+        "max": [
+          2.64,
+          3.0,
+          0.99
+        ]
+      },
+      "bodyDims": null,
+      "bodyBounds": null,
+      "tris": 1392,
+      "triBudget": 3000,
+      "primitives": 10,
+      "nodes": [
+        "frame",
+        "glass",
+        "sign_pole",
+        "stop_info",
+        "stop_sign"
+      ],
+      "materials": [
+        "Steel",
+        "Roof",
+        "Roof_Under",
+        "Bench",
+        "Concrete",
+        "Glass",
+        "Frit",
+        "Stop_Info",
+        "Stop_Sign"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Yerevan-style bus stop shelter, 4.0 m long. Open side faces +y in Blender = -z in three.js (towards the kerb/road); the road runs along x. Steel frame, glass back and side panels with a frit band, wooden-slat bench, sloped roof, concrete pad. Sign pole at the +x end: stop_sign (0.62 x 0.62 m) faces -x, i.e. towards traffic approaching from -x when vehicles drive on the right; stop_info is a smaller timetable quad on the pole below it. Both quads have 0..1 UVs.",
+      "nodePositions": {
+        "stop_sign": [
+          2.518,
+          2.58,
+          -0.77
+        ]
+      },
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "canvas_quads_have_uvs": true
+      }
+    },
+    {
+      "file": "traffic_light.glb",
+      "kind": "traffic_light",
+      "dims": [
+        0.69,
+        3.47,
+        0.68
+      ],
+      "bounds": {
+        "min": [
+          -0.28,
+          0.0,
+          -0.53
+        ],
+        "max": [
+          0.41,
+          3.47,
+          0.15
+        ]
+      },
+      "bodyDims": null,
+      "bodyBounds": null,
+      "tris": 1076,
+      "triBudget": 1500,
+      "primitives": 12,
+      "nodes": [
+        "lamp_green",
+        "lamp_red",
+        "lamp_yellow",
+        "ped_body",
+        "ped_green",
+        "ped_red",
+        "signal_body"
+      ],
+      "materials": [
+        "Lamp_Green",
+        "Lamp_Red",
+        "Lamp_Yellow",
+        "Housing",
+        "Border",
+        "Visor",
+        "Ped_Green",
+        "Ped_Red",
+        "Pole"
+      ],
+      "animations": [],
+      "doors": [],
+      "notes": "Pole-mounted signal, 3.45 m. Vehicle head (lamp_red/lamp_yellow/lamp_green, 250 mm domed lenses with visors and a white-bordered backplate) faces +y in Blender = -z in three.js, so it is seen by drivers travelling towards +z. Pedestrian head (ped_red, ped_green: flat 0.2 m quads with 0..1 UVs for pictogram textures) faces +x. Each lamp has its own emissive material: Lamp_Red, Lamp_Yellow, Lamp_Green, Ped_Red, Ped_Green.",
+      "nodePositions": {
+        "lamp_red": [
+          0,
+          3.12,
+          -0.311
+        ],
+        "lamp_yellow": [
+          0,
+          2.82,
+          -0.311
+        ],
+        "lamp_green": [
+          0,
+          2.52,
+          -0.311
+        ],
+        "ped_red": [
+          0.281,
+          2.145,
+          0
+        ],
+        "ped_green": [
+          0.281,
+          1.895,
+          0
+        ]
+      },
+      "checks": {
+        "required_nodes_present": true,
+        "under_budget": true,
+        "canvas_quads_have_uvs": true
+      }
+    }
+  ]
+}
